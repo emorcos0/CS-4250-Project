@@ -1,3 +1,4 @@
+import json
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -154,7 +155,6 @@ def crawler(seed, num_targets):
             targets_found += 1
         else:
             faculty_name = None
-            storePage(url, stored_urls)
 
         storePage(
             url,
@@ -176,12 +176,6 @@ def crawler(seed, num_targets):
                     seen.add(link)
                     frontier.append(link)
 
-        for link in links:
-            if link not in seen:
-                seen.add(link)
-                frontier.append(link)
-
-
     session.close()
 
     # Save the professor URLs to another file to be used by the parser. 
@@ -190,8 +184,14 @@ def crawler(seed, num_targets):
             "".join(f"{url}\n" for url in stored_urls),
             encoding="utf-8"
         )
+
+        with CRAWL_LOG_FILE.open("w", encoding="utf-8") as log_file:
+            for page in crawled_pages:
+                log_file.write(
+                    json.dumps(page, ensure_ascii=False) + "\n"
+                )
     except OSError as error:
-        print(f"Unable to save URLs to {URLS_FILE}: {error}")
+        print(f"Unable to save crawler output: {error}")
 
     for professor_url in stored_urls:
         print(professor_url)
