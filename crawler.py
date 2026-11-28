@@ -8,11 +8,12 @@ SEED_URL = (
     "https://www.cpp.edu/cba/international-business-marketing/index.shtml"
 )
 
-# Number of professors to find.
-NUM_TARGETS = 13
+# Number of professors to find. 13 at least but there exists 17 profs
+NUM_TARGETS = 17
 
 # File to save the found URLs to.
 URLS_FILE = Path("stored_urls.txt")
+CRAWL_LOG_FILE = Path("crawled_pages.jsonl")
 
 # Function to normalize URLs.
 def normalize_url(url, base_url=None):
@@ -113,10 +114,14 @@ def extractLinks(html, current_url):
 
 
 # Store a target URL.
-def storePage(url, stored_urls):
-    
-    stored_urls.append(url)
-
+def storePage(url, faculty_name, html, stored_urls, crawled_pages):
+    if faculty_name is not None:
+        stored_urls.append(url)
+    crawled_pages.append({
+        "url": url,
+        "facultyName": faculty_name,
+        "html": html
+    })
 
 def crawler(seed, num_targets):
     targets_found = 0
@@ -130,6 +135,7 @@ def crawler(seed, num_targets):
     frontier = [seed]
     seen = {seed}
     stored_urls = []
+    crawled_pages = []
     session = requests.Session()
 
     while frontier:
@@ -142,17 +148,33 @@ def crawler(seed, num_targets):
 
         # Determine whether this is a professor profile.
         if target_page(html):
+            soup = BeautifulSoup(html, "html.parser")
+            heading = soup.find("h1")
+            faculty_name = heading.get_text(" ", strip=True)
             targets_found += 1
+        else:
+            faculty_name = None
             storePage(url, stored_urls)
 
+        storePage(
+            url,
+            faculty_name,
+            html,
+            stored_urls,
+            crawled_pages
+        )
 
         # Stop crawling when the requested number is reached.
         if targets_found == num_targets:
             frontier.clear()
-            break
+        else:
+            # Discover additional links.
+            links = extractLinks(html, url)
 
-        # Discover additional links.
-        links = extractLinks(html, url)
+            for link in links:
+                if link not in seen:
+                    seen.add(link)
+                    frontier.append(link)
 
         for link in links:
             if link not in seen:
