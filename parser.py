@@ -38,7 +38,7 @@ def extract_document(url, session):
     # Prefer the main page content, falling back to the body or whole document.
     main_body = soup.find(id="main-body")
     content_root = (
-        main_body.find(class_="fac-staff") # prioritize fac-staff
+        main_body.find(class_="fac-staff") # prioritize fac-staff to enhance research interests
         if main_body
         else None
     ) or soup.find("main") or soup.body or soup
