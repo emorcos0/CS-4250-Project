@@ -62,7 +62,7 @@ def buildIndex(documents, inverted_index):
 
 
 client = MongoClient(host="localhost", port=27017)
-db = client["Project"]
+db = client["ProfSearch"]
 documents = db["documents"]
 inverted_index = db["inverted_index"]
 
