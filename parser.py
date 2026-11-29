@@ -36,7 +36,12 @@ def extract_document(url, session):
     faculty_name = heading.get_text(" ", strip=True)
 
     # Prefer the main page content, falling back to the body or whole document.
-    content_root = soup.find("main") or soup.body or soup
+    main_body = soup.find(id="main-body")
+    content_root = (
+        main_body.find(class_="fac-staff") # prioritize fac-staff
+        if main_body
+        else None
+    ) or soup.find("main") or soup.body or soup
 
     # Find elements that are page structure or code rather than document text.
     for element in content_root.find_all(["script", "style", "nav", "header", "footer", "noscript"]):

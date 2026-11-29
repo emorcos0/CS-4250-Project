@@ -11,3 +11,7 @@ https://www.cpp.edu/faculty/xinl/index.shtml
 https://www.cpp.edu/faculty/jjoakley/index.shtml
 https://www.cpp.edu/faculty/lueilinong/index.shtml
 https://www.cpp.edu/faculty/mariaortiz2/index.shtml
+https://www.cpp.edu/faculty/eozkaya/index.shtml
+https://www.cpp.edu/faculty/ozkaya/index.shtml
+https://www.cpp.edu/faculty/rbstein/index.shtml
+https://www.cpp.edu/faculty/fanwang/index.shtml
