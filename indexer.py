@@ -1,12 +1,13 @@
 import pprint
-#import nltk
+import nltk
+import pymongo
 from nltk import word_tokenize
 from nltk.stem import PorterStemmer
 from nltk.corpus import stopwords
 from pymongo import MongoClient
 
-#nltk.download("stopwords")
-#nltk.download("punkt_tab")
+nltk.download("stopwords")
+nltk.download("punkt_tab")
 
 class stemTokenizer:
   def __init__(self):
