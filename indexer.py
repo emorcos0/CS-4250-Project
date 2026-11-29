@@ -15,10 +15,13 @@ class stemTokenizer:
 
   def __call__(self, doc):
     tokens = word_tokenize(doc.lower()) #convert to lowercase
-    return [self.stemmer.stem(t) for t in tokens if t not in self.stopWords] #only return stemmed tokens not in stop word list
+    return [self.stemmer.stem(t) for t in tokens if t.isalnum() and t not in self.stopWords] #only return stemmed tokens not in stop word list, remove punctuation
 
 def buildIndex(documents, inverted_index):
   tokenizer = stemTokenizer()
+
+  #Remove old index entries before rebuilding
+  inverted_index.delete_many({})
 
   #Create outer dictionary to store terms
   indexData = {}
@@ -44,8 +47,8 @@ def buildIndex(documents, inverted_index):
   for term, docsDict in indexData.items():
     postings = [
       {"docId": docId,
-       "tf": len(positions),
-       "positions": positions}
+      "tf": len(positions),
+      "positions": positions}
       for docId, positions in docsDict.items()
     ]
 
@@ -63,7 +66,8 @@ documents = db["documents"]
 inverted_index = db["inverted_index"]
 
 
-buildIndex(documents, inverted_index)
+if __name__ == "__main__":
+  buildIndex(documents, inverted_index)
 
 #print documents to test
 for doc in inverted_index.find().limit(3):
